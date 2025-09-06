@@ -1,0 +1,40 @@
+import { defineConfig } from "vite";
+import path from "path";
+
+// Server build configuration
+export default defineConfig({
+  build: {
+    lib: {
+      entry: path.resolve(__dirname, "server/production-server.ts"),
+      name: "server",
+      fileName: "production",
+      formats: ["es"],
+    },
+    outDir: "dist/server",
+    target: "node20",
+    ssr: true,
+    rollupOptions: {
+      external: [
+        // Node.js built-ins
+        "fs", "path", "url", "http", "https", "os", "crypto", "stream", "util", "events", "buffer", "querystring", "child_process",
+        // External dependencies
+        "express", "cors", "dotenv", "bcryptjs", "jsonwebtoken", "nodemailer", "@prisma/client", "prisma", "zod"
+      ],
+      output: {
+        format: "es",
+        entryFileNames: "[name].mjs",
+      },
+    },
+    minify: 'esbuild',
+    sourcemap: false,
+  },
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./client"),
+      "@shared": path.resolve(__dirname, "./shared"),
+    },
+  },
+  define: {
+    "process.env.NODE_ENV": '"production"',
+  },
+});
